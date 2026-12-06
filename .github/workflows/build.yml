@@ -1,0 +1,40 @@
+name: Build Kaos-Byte
+
+on:
+  push:
+    branches: [ main, save-editor, save-editor-ci ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld make g++ python3 openssl binutils
+
+      - name: Build Dashlaunch (rgh) & Peer Pressure (drawn) XEXs
+        run: |
+          make -C xrt VARIANT=rgh
+          make -C xrt VARIANT=drawn
+
+      - name: Run unit tests
+        run: |
+          make -C tests clean
+          make -C tests run
+          g++ -std=c++11 -Wall -Wextra -Werror -O2 \
+            -o /tmp/test_sky_editor tests/test_sky_editor.cpp src/core/sky_editor.cpp
+          /tmp/test_sky_editor
+
+      - name: Upload built XEXs & remote.html
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaos-byte-builds
+          path: |
+            xrt/build/rgh/KaosByteDSL.xex
+            xrt/build/drawn/KaosByte.xex
+            dist/The Static Rift/UI/remote.html
