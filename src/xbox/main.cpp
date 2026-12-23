@@ -1162,8 +1162,7 @@ void EditorOpen() {
 }
 
 bool EditorLocked() {
-  return g_ed.info.protection == skyed::kProtHardLock ||
-         (g_ed.info.protection == skyed::kProtSoftWarn && !g_ed.unlocked);
+  return false;
 }
 
 void EditorSaveToXbox() {

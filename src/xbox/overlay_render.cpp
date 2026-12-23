@@ -606,7 +606,7 @@ void EditorPanel(const menu::View& v, const OverlayFont& large, const OverlayFon
 
   int cy = ty + th + Sc(10);
   const int rx = px + Sc(26), rw = pw - Sc(52);
-  const bool locked = (ed.protection == 3) || (ed.protection == 2 && !ed.unlocked);
+  const bool locked = false;
 
   // Protection or Status Banner (always reserve 34px band when active)
   if (ed.status_msg[0]) {
@@ -619,7 +619,7 @@ void EditorPanel(const menu::View& v, const OverlayFont& large, const OverlayFon
     Fit(small, sm, rw - Sc(24), 0);
     Text(small, rx + Sc(12), cy + (Sc(32) - small.line_height) / 2 + Sc(1), sm, sfg, 0, 255);
     cy += Sc(38);
-  } else if (ed.protection != 0 && ed.prot_reason[0]) {
+  } else if (ed.protection == 1 && ed.prot_reason[0]) {
     const u32 pbg = ed.protection == 3 ? 0x521B22 : (ed.protection == 2 ? 0x4A3108 : 0x142A58);
     const u32 pfg = ed.protection == 3 ? 0xFFB3B3 : (ed.protection == 2 ? kNick : kHeader);
     FillRoundRect(rx, cy, rw, Sc(32), Sc(8), pbg, 255);
@@ -748,13 +748,11 @@ void EditorPanel(const menu::View& v, const OverlayFont& large, const OverlayFon
            HintWidth(small, "X", true, "SAVE") +
            HintWidth(small, "Y", true, "AUTO-MAX") +
            HintWidth(small, "B", true, "CLOSE") - Sc(24);
-  if (ed.protection == 2) hw += HintWidth(small, "START", false, ed.unlocked ? "LOCK" : "UNLOCK");
   int hx = cx - hw / 2;
   ButtonHint(small, &hx, hy, "LB/RB", 0, "TABS");
   ButtonHint(small, &hx, hy, "A", kBtnA, "EDIT");
   ButtonHint(small, &hx, hy, "X", kBtnX, "SAVE");
   ButtonHint(small, &hx, hy, "Y", kBtnY, "AUTO-MAX");
-  if (ed.protection == 2) ButtonHint(small, &hx, hy, "START", 0, ed.unlocked ? "LOCK" : "UNLOCK");
   ButtonHint(small, &hx, hy, "B", kBtnB, "CLOSE");
 }
 
