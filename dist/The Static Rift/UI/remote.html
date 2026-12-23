@@ -2110,12 +2110,13 @@ function classifyFigure(charId, variantId, metaFig) {
   var isImaginator = (charId >= 600 && charId <= 699) || gen >= 5 ||
     (metaFig && metaFig.game === 6) ||
     (metaFig && /Creation Crystal|Sensei|Imaginator/i.test(metaFig.series || ""));
+  var series = (metaFig && metaFig.series) ? String(metaFig.series).trim() : "";
   var isCrystal = (charId >= 680 && charId <= 699) ||
-    (metaFig && /Creation Crystal/i.test(metaFig.series || ""));
+    /Creation Crystal|Premade Creation/i.test(series);
   var isTrap = (charId >= 210 && charId <= 239) ||
-    (metaFig && /Trap|Villain/i.test((metaFig.series || "") + " " + (metaFig.section || "")) && !/Sensei/i.test(metaFig.series || ""));
+    /^(Trap|Trap Variant|Villain|Villain Variant)$/i.test(series);
   var isItem = (charId >= 200 && charId <= 209) || (charId >= 300 && charId <= 399) ||
-    (metaFig && /Magic Item|Adventure Pack|Expansion Pack|Battle Arena|Treasure Chest|Promo Item/i.test(metaFig.series || ""));
+    /^(Magic Item|Adventure Pack|Expansion Pack|Battle Arena|Treasure Chest|Promo Item)$/i.test(series);
   var isVehicle = (charId >= 3200 && charId <= 3599) ||
     (metaFig && /Vehicle/i.test(metaFig.series || ""));
   var hasWowPow = !!((variantId >>> 11) & 1) ||
@@ -2134,8 +2135,8 @@ function classifyFigure(charId, variantId, metaFig) {
     isTrap: isTrap,
     isItem: isItem,
     isVehicle: isVehicle,
-    hardLocked: isCrystal || isTrap || isItem,
-    softLocked: !isCrystal && !isTrap && !isItem && (isImaginator || isVehicle),
+    hardLocked: false,
+    softLocked: false,
     hasWowPow: hasWowPow,
     isAltDeco: !!((variantId >>> 10) & 1),
     isLightCore: !!((variantId >>> 9) & 1),
@@ -2579,9 +2580,9 @@ function renderEditor() {
   var isBottomHalf = (ed.is2KB && ed.activeHalf === 1) || info.isSwapBottom;
   $("se-top-only-note").style.display = isBottomHalf ? "" : "none";
 
-  // Figure Protection Safety Banner (Hard Lock for Crystals/Traps/Items; Soft Lock for Imaginators/Vehicles)
-  var imagLocked = info.hardLocked || (info.softLocked && !ed.imagUnlocked);
-  $("se-imag-warn").style.display = (info.hardLocked || info.softLocked) ? "" : "none";
+  // All figures are unlocked for editing (automatic pre-edit backups still protect every save)
+  var imagLocked = false;
+  $("se-imag-warn").style.display = "none";
   if (info.hardLocked) {
     $("se-imag-text").textContent = info.isCrystal
       ? "Creation Crystal (ID " + charId + "): Locked read-only to prevent corrupting crystal data. Backups & Revert still work."
